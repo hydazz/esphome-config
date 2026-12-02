@@ -2,15 +2,6 @@
 switch:
   - platform: modbus_controller
     modbus_controller_id: hws_controller
-    name: Heat Pump Power
-    register_type: holding
-    address: 1011
-    bitmask: 0x0001
-    use_write_multiple: true
-    restore_mode: DISABLED
-
-  - platform: modbus_controller
-    modbus_controller_id: hws_controller
     name: Electric Boost
     register_type: holding
     address: 1014

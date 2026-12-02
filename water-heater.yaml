@@ -15,6 +15,26 @@ packages:
     file: esp32/base.yaml
   controls: !include water-heater/controls.yaml
 
+external_components:
+  - source:
+      type: git
+      url: https://github.com/hydazz/esphome-hw211
+      ref: 7bb33e1005147fccb9fbfc28252cdf7dfa0c7cd4
+    components: [hw211]
+
+hw211:
+  modbus_controller_id: hws_controller
+  create_sensors: false
+  create_binary_sensors: false
+  create_controls: false
+  water_heater:
+    id: hws_water_heater
+    name: None
+    mode_map:
+      eco: 2
+    # This controller reports 62°C and rejects target changes.
+    target_temperature_writable: false
+
 uart:
   id: rs485_uart
   tx_pin: GPIO6
@@ -72,14 +92,6 @@ sensor:
     address: 2023
     entity_category: diagnostic
 
-  - <<: *temperature
-    name: Display Temperature
-    address: 2025
-
-  - <<: *temperature
-    name: Target Temperature
-    address: 1104
-
   - <<: &run_time
       platform: modbus_controller
       modbus_controller_id: hws_controller
@@ -121,17 +133,6 @@ binary_sensor:
       platform: modbus_controller
       modbus_controller_id: hws_controller
       register_type: holding
-    name: Power
-    address: 1011
-    bitmask: 0x0001
-    device_class: power
-
-  - <<: *heater_status
-    name: Electric Boost Requested
-    address: 1014
-    bitmask: 0x0001
-
-  - <<: *heater_status
     name: Compressor Running
     address: 2050
     bitmask: 0x0100
@@ -161,24 +162,3 @@ binary_sensor:
     bitmask: 0xFFFF
     device_class: problem
     entity_category: diagnostic
-
-text_sensor:
-  - <<: &operating_mode
-      platform: modbus_controller
-      modbus_controller_id: hws_controller
-      register_type: holding
-      response_size: 2
-      raw_encode: HEXBYTES
-      filters:
-        - map:
-            - 0000 -> Intelligent
-            - 0002 -> Economic
-            - 0003 -> Hybrid
-            - 0004 -> High Demand
-            - 0007 -> Vacation
-    name: Selected Operating Mode
-    address: 1012
-
-  - <<: *operating_mode
-    name: Active Operating Mode
-    address: 1013
