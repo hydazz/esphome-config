@@ -16,7 +16,7 @@ esp32:
 packages:
   device: !include
     file: esp32-ethernet/base.yaml
-  konnected.alarm-panel-pro-ethernet: github://konnected-io/konnected-esphome/alarm-panel-pro-v1.8-ethernet.yaml@6de35bc3af4039c84e623341ad03f6098d37d7cf
+  konnected.alarm-panel-pro-ethernet: github://konnected-io/konnected-esphome/alarm-panel-pro-v1.8-ethernet.yaml@a4ed0dac1382b8d24c626026b6153fff4d075ca7
 
 esphome:
   name_add_mac_suffix: false
