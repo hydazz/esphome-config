@@ -1,6 +1,6 @@
 [tools]
 python = "3.15.3"
-uv = "0.13.13"
+uv = "0.13.14"
 lefthook = "2.3.2"
 "github:oxc-project/oxc" = { version = "0.75.0", version_prefix = "oxfmt_v", matching_regex = "^oxfmt-", rename_exe = "oxfmt" }
 jactionlint = "v2.7.1"
