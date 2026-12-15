@@ -7,7 +7,7 @@ substitutions:
 packages:
   device: !include
     file: esp32/base.yaml
-  ld2450_base: github://EverythingSmartHome/everything-presence-lite/common/ld2450-base.yaml@94abd3c5d6352a590f474dcc795f722f2e584877
+  ld2450_base: github://EverythingSmartHome/everything-presence-lite/common/ld2450-base.yaml@b2025dce68f0ca484642e035170f5b935d9dde4c
 
 esphome:
   project: # Spoof needed to use everythingsmarthome/everything-presence-mmwave-configurator
