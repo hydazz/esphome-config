@@ -15,7 +15,7 @@ packages:
     file: esp32/base.yaml
 
 external_components:
-  - source: github://hydazz/myair-esphome@74b1ef7c3e73a3f1a91ea1037a30912640de22bd
+  - source: github://hydazz/myair-esphome@52309455605e73e4960d42c7f2fb4d1b0e179b22
     components: [myair]
 
 uart:
