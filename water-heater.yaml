@@ -19,7 +19,7 @@ external_components:
   - source:
       type: git
       url: https://github.com/hydazz/esphome-hw211
-      ref: 7bb33e1005147fccb9fbfc28252cdf7dfa0c7cd4
+      ref: d18efdfd2cb9fdbc716aba5ae44ee7b8d65464f9
     components: [hw211]
 
 hw211:
