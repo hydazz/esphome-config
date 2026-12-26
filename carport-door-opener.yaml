@@ -13,12 +13,11 @@ packages:
   device: !include
     file: esp8266/base.yaml
 
-# configuration
 globals:
-  - id: performing_last_movement
-    type: boolean
-    restore_value: false
-    initial_value: "false"
+  # The GDO-11 reverses after a stop. IDLE means the next direction is unknown.
+  - id: next_direction
+    type: cover::CoverOperation
+    initial_value: "COVER_OPERATION_IDLE"
 
 switch:
   - platform: gpio
@@ -34,29 +33,27 @@ switch:
 binary_sensor:
   - platform: gpio
     id: open_endstop
-    name: "Open Endstop"
-    device_class: garage_door
-    internal: true
     pin:
       number: D3
       mode: INPUT_PULLUP
+      inverted: true
     filters:
-      - invert:
-      - delayed_on: 1000ms # Wait to stop moving (1000ms for mechanical, higher for magnetic - depending on magnet strength)
-      - delayed_off: 1000ms # Wait to start moving (1000ms for mechanical, higher for magnetic - depending on magnet strength)
+      - delayed_on_off: 1s
+    trigger_on_initial_state: true
+    on_state:
+      - lambda: id(sync_door).execute(COVER_OPERATION_CLOSING);
 
   - platform: gpio
     id: closed_endstop
-    name: "Closed Endstop"
-    device_class: garage_door
-    internal: true
     pin:
       number: D2
       mode: INPUT_PULLUP
+      inverted: true
     filters:
-      - invert:
-      - delayed_on: 1000ms # Wait to stop moving (1000ms for mechanical, higher for magnetic - depending on magnet strength)
-      - delayed_off: 1000ms # Wait to start moving (1000ms for mechanical, higher for magnetic - depending on magnet strength)
+      - delayed_on_off: 1s
+    trigger_on_initial_state: true
+    on_state:
+      - lambda: id(sync_door).execute(COVER_OPERATION_OPENING);
 
 cover:
   - platform: template
@@ -64,107 +61,66 @@ cover:
     id: carport_door
     device_class: garage
     assumed_state: true
-    lambda: !lambda |-
-      if (id(closed_endstop).state)  // Door at closed endstop
-      {
-        if (id(carport_door).current_operation == esphome::cover::COVER_OPERATION_OPENING)  // We should be opening
-        {
-          if (!id(performing_last_movement))  // Make sure we don't trigger this logic twice otherwise it will do unwanted things
-          {
-            delay(1000);  // Wait for door to stop in case reed is triggered too early
-            id(garage_door_relay).turn_on();  // Press button again
-            id(performing_last_movement) = true;  // Set flag to indicate we madeknow where the door is
-          }
-        }
-        else if (id(carport_door).current_operation == esphome::cover::COVER_OPERATION_CLOSING)
-        {
-          // We should be closing, so all is good
-          id(performing_last_movement) = false;
-          id(carport_door).current_operation = esphome::cover::COVER_OPERATION_IDLE;
-          id(carport_door).position = COVER_CLOSED;
-          id(carport_door).publish_state();
-          return COVER_CLOSED;
-        }
-        else
-        {
-          // No operation in progress, just send state
-          id(performing_last_movement) = false;
-          if ((!id(carport_door).position) == esphome::cover::COVER_CLOSED)
-          {
-            id(carport_door).position = COVER_CLOSED;
-            id(carport_door).publish_state();
-            return COVER_CLOSED;
-          }
-        }
-      }
-      else if (id(open_endstop).state)  // Door at open endstop
-      {
-        if (id(carport_door).current_operation == esphome::cover::COVER_OPERATION_CLOSING)  // We should be closing
-        {
-          if (!id(performing_last_movement))  // Make sure we don't trigger this logic twice otherwise it will do unwanted things
-          {
-            delay(1000);  // Wait for door to stop in case reed is triggered too early
-            id(garage_door_relay).turn_on();  // Press button again
-            id(performing_last_movement) = true;  // Set flag to indicate we madeknow where the door is
-          }
-        }
-        else if (id(carport_door).current_operation == esphome::cover::COVER_OPERATION_OPENING)
-        {
-          // We should be opening, so all is good
-          id(performing_last_movement) = false;
-          id(carport_door).current_operation = esphome::cover::COVER_OPERATION_IDLE;
-          id(carport_door).position = COVER_OPEN;
-          id(carport_door).publish_state();
-          return COVER_OPEN;
-        }
-        else  // Door not at any endstop
-        {
-          // No operation in progress, just send state
-          id(performing_last_movement) = false;
-          if (id(carport_door).position != esphome::cover::COVER_OPEN)
-          {
-            id(carport_door).position = COVER_OPEN;
-            id(carport_door).publish_state();
-            return COVER_OPEN;
-          }
-        }
-      }
-      else
-      {
-        // The door is halfway open, so set it to OPEN
-        if (id(carport_door).position != esphome::cover::COVER_OPEN)
-        {
-          id(carport_door).position = COVER_OPEN;
-          id(carport_door).publish_state();
-          return COVER_OPEN;
-        }
-      }
-      return {};
+    restore_mode: NO_RESTORE
     open_action:
-      - lambda: !lambda |-
-          id(carport_door).current_operation = esphome::cover::COVER_OPERATION_OPENING;
-          if (!id(open_endstop).state) {
-            id(garage_door_relay).turn_on();
-            if (id(closed_endstop).state) {
-              id(performing_last_movement) = true;  // Set flag to indicate we know where the door is
-            }
-          }
+      - lambda: id(door_command).execute(COVER_OPERATION_OPENING);
     close_action:
-      - lambda: !lambda |-
-          id(carport_door).current_operation = esphome::cover::COVER_OPERATION_CLOSING;
-          if (!id(closed_endstop).state) {
-            id(garage_door_relay).turn_on();
-            if (id(open_endstop).state) {
-              id(performing_last_movement) = true;  // Set flag to indicate we know where the door is
-            }
-          }
+      - lambda: id(door_command).execute(COVER_OPERATION_CLOSING);
     stop_action:
-      - lambda: !lambda |-
-          if (id(carport_door).current_operation == esphome::cover::COVER_OPERATION_CLOSING ||
-              id(carport_door).current_operation == esphome::cover::COVER_OPERATION_OPENING)
-          {
-            id(carport_door).current_operation = esphome::cover::COVER_OPERATION_IDLE;
-            // Stop the door if it is moving
-            id(performing_last_movement) = false;
-            id(garage_door_relay).turn_on();
+      - lambda: id(door_command).execute(COVER_OPERATION_IDLE);
+
+script:
+  - id: door_command
+    parameters:
+      command: cover::CoverOperation
+    then:
+      - lambda: |-
+          auto &motion = id(carport_door).current_operation;
+          if (id(garage_door_relay).state) return;
+
+          if (command == COVER_OPERATION_IDLE) {
+            if (motion == COVER_OPERATION_IDLE) return;
+            id(travel_timeout).stop();
+            id(next_direction) = motion == COVER_OPERATION_OPENING
+                ? COVER_OPERATION_CLOSING : COVER_OPERATION_OPENING;
+          } else {
+            if (command != id(next_direction)) return;
+            if (command == COVER_OPERATION_OPENING && id(open_endstop).state) return;
+            if (command == COVER_OPERATION_CLOSING && id(closed_endstop).state) return;
+            id(next_direction) = COVER_OPERATION_IDLE;
+            id(travel_timeout).execute();
           }
+          motion = command;
+          id(garage_door_relay).turn_on();
+
+  - id: sync_door
+    parameters:
+      departure: cover::CoverOperation
+    then:
+      - lambda: |-
+          if (!id(open_endstop).has_state() || !id(closed_endstop).has_state()) return;
+          auto &door = *id(carport_door);
+          const bool open = id(open_endstop).state;
+          const bool closed = id(closed_endstop).state;
+
+          if (open || closed) {
+            // Either limit ends travel, including a return to open after an obstruction.
+            id(travel_timeout).stop();
+            door.current_operation = COVER_OPERATION_IDLE;
+            id(next_direction) = closed ? COVER_OPERATION_OPENING : COVER_OPERATION_CLOSING;
+          } else if (departure == COVER_OPERATION_IDLE) {
+            door.current_operation = COVER_OPERATION_IDLE;
+          } else if (id(next_direction) == departure) {
+            // A remote started travel. A local start already consumed this direction.
+            id(next_direction) = COVER_OPERATION_IDLE;
+            door.current_operation = departure;
+            id(travel_timeout).execute();
+          }
+          door.position = closed && !open ? COVER_CLOSED : COVER_OPEN;
+          door.publish_state();
+
+  # A remote stop between limits is invisible. Expire the estimate without pulsing.
+  - id: travel_timeout
+    then:
+      - delay: 30s
+      - lambda: id(sync_door).execute(COVER_OPERATION_IDLE);
