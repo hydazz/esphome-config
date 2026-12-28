@@ -46,7 +46,7 @@ jobs:
         with:
           install_args: --locked arbitre
 
-      - name: Lint workflows
+      - name: Lint Workflows
         env:
           GH_TOKEN: ${{ github.token }}
         run: arbitre --online --shellcheck= --format github
@@ -68,10 +68,10 @@ jobs:
         with:
           install_args: --locked python uv
 
-      - name: Provide dummy secrets
+      - name: Set Test Secrets
         run: cp .github/secrets.example.yaml secrets.yaml
 
-      - name: Check device configurations and code generation
+      - name: Check Device Configs
         run: mise run lint
 
   status:
@@ -84,10 +84,7 @@ jobs:
     timeout-minutes: 15
     permissions: {}
     steps:
-      - name: Any jobs failed?
-        if: ${{ contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled') }}
-        run: exit 1
-
-      - name: All jobs passed or skipped?
-        if: ${{ !(contains(needs.*.result, 'failure') || contains(needs.*.result, 'cancelled')) }}
-        run: echo "All jobs passed or skipped" && echo "${{ toJSON(needs.*.result) }}"
+      - name: Check Results
+        env:
+          RESULTS: ${{ toJSON(needs.*.result) }}
+        run: jq -e 'all(.[]; . == "success" or . == "skipped")' <<< "$RESULTS"
