@@ -1,10 +1,10 @@
 .DS_Store
 /.mise/config.local.toml
 /.mise/mise.local.lock
+/fnox.local.toml
 
 # Python
 /.venv/
 
 # ESPHome
 /.esphome/
-/secrets.yaml

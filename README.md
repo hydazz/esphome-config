@@ -4,19 +4,14 @@ Some ESPHome configurations, based on [bjw-s-labs/esphome-config](https://github
 
 Each root-level YAML file is a device. Subdirectories contain shared packages.
 
-Run `mise install` and `mise run deps`. Mise selects Python, activates the project
-environment and installs Lefthook. ESPHome is pinned in `pyproject.toml`;
-`uv.lock` records its Python dependencies.
-
-Provide a local, ignored `secrets.yaml` with the keys in
-[.github/secrets.example.yaml](.github/secrets.example.yaml). The example contains
-dummy values for CI. The cluster gets its real secrets from External Secrets.
-
 ```sh
-mise run lint
-mise run lint water-heater.yaml
-mise run compile water-heater.yaml
-mise run deploy water-heater.yaml water-heater.iot
-mise run logs water-heater.yaml water-heater.iot
-mise run format
+mise install
+mise run deps
 ```
+
+[fnox.toml](fnox.toml) maps the credentials in 1Password. `lint` uses dummy values.
+
+# POIs
+
+- The [coop door](coop-controller/) finds the end of its travel from motor current and travel time.
+- The [water heater](water-heater.yaml) talks to an iStore 270L over RS485 with [esphome-hw211](https://github.com/sjtrny/esphome-hw211).

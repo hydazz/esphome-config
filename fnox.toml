@@ -1,0 +1,13 @@
+env = "exec"
+if_missing = "error"
+default_provider = "op"
+
+[providers.op]
+type = "1password"
+account = "my.1password.com"
+vault = "Private"
+
+[profiles.esphome.secrets]
+WIFI_SSID = { value = "esphome/WIFI_SSID" }
+WIFI_PASSWORD = { value = "esphome/WIFI_PASSWORD" }
+API_KEY = { value = "esphome/API_KEY" }

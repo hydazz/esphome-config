@@ -68,9 +68,6 @@ jobs:
         with:
           install_args: --locked python uv
 
-      - name: Set Test Secrets
-        run: cp .github/secrets.example.yaml secrets.yaml
-
       - name: Check Device Configs
         run: mise run lint
 

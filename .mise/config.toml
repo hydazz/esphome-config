@@ -1,6 +1,10 @@
+min_version = "2026.12.20"
+
 [tools]
 python = "3.15.3"
 uv = "0.14.0"
+fnox = "1.52.0"
+ccache = "4.14.4"
 lefthook = "2.3.3"
 "github:oxc-project/oxc" = { version = "0.85.0", version_prefix = "oxfmt_v", matching_regex = "^oxfmt-", rename_exe = "oxfmt" }
 arbitre = "v3.2.0"
@@ -13,6 +17,9 @@ lockfile = true
 [env]
 UV_PYTHON = "python"
 
+[secrets.fnox]
+profile = "esphome"
+
 [tasks.format]
 run = ["mise fmt", "oxfmt ."]
 
@@ -20,39 +27,27 @@ run = ["mise fmt", "oxfmt ."]
 run = "uv sync --locked"
 
 [tasks.lint]
-raw_args = true
-run = '''
-#!/usr/bin/env bash
-set -euo pipefail
-if (( $# == 0 )); then set -- *.yaml; fi
-exec uv run --locked esphome compile --only-generate "$@"
-'''
+run = "uv run --locked esphome compile --only-generate *.yaml"
+
+[tasks.lint.env]
+ESPHOME_DATA_DIR = "{{config_root}}/.esphome/lint"
+WIFI_SSID = "dummy-ssid"
+WIFI_PASSWORD = "dummy-password"
+API_KEY = "AQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQEBAQE="
 
 [tasks.compile]
-raw_args = true
-run = '''
-#!/usr/bin/env bash
-set -euo pipefail
-if (( $# == 0 )); then set -- *.yaml; fi
-exec uv run --locked esphome compile "$@"
-'''
+secrets = ["WIFI_SSID", "WIFI_PASSWORD", "API_KEY"]
+run = "uv run --locked esphome compile"
 
 [tasks.deploy]
-usage = '''
-arg "<config>"
-arg "<address>"
-'''
-run = [
-  'uv run --locked esphome compile "${usage_config?}"',
-  'uv run --locked esphome upload "${usage_config?}" --device "${usage_address?}"',
-]
+interactive = true
+secrets = ["WIFI_SSID", "WIFI_PASSWORD", "API_KEY"]
+run = "uv run --locked esphome update-all"
 
 [tasks.logs]
-usage = '''
-arg "<config>"
-arg "<address>"
-'''
-run = 'uv run --locked esphome logs "${usage_config?}" --device "${usage_address?}"'
+interactive = true
+secrets = ["WIFI_SSID", "WIFI_PASSWORD", "API_KEY"]
+run = "uv run --locked esphome logs --device OTA"
 
 [hooks]
 postinstall = "lefthook install"
