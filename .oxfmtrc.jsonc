@@ -1,4 +1,4 @@
 {
   "printWidth": 100,
-  "ignorePatterns": [".mise/", "uv.lock", ".venv/", ".esphome/"],
+  "ignorePatterns": [".mise/", "uv.lock", ".venv/", ".esphome/", "vendor/"],
 }

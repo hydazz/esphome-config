@@ -11,3 +11,5 @@ vault = "Private"
 WIFI_SSID = { value = "esphome/WIFI_SSID" }
 WIFI_PASSWORD = { value = "esphome/WIFI_PASSWORD" }
 API_KEY = { value = "esphome/API_KEY" }
+ANDROID_KEYSTORE_BASE64 = { value = "android-signing/ANDROID_KEYSTORE_BASE64", as_file = true }
+ANDROID_KEYSTORE_PASSWORD = { value = "android-signing/password" }

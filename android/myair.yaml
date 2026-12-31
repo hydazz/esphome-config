@@ -1,29 +1,24 @@
 ---
+# Home Assistant identifies the tablet by its name and MAC address.
 substitutions:
   system_name: myair
   friendly_name: MyAir
-  device_description: ATOMS3 Lite with Atomic RS485 base
+  device_description: MyAir controller on the Lounge dashboard
 
-esp32:
-  board: m5stack-atoms3
-  framework:
-    advanced:
-      flash_chip: gd
+host:
+  mac_address: "02:4D:59:41:49:52"
+
+api:
+  encryption:
+    key: !env_var API_KEY
 
 packages:
-  device: !include
-    file: esp32/base.yaml
-
-external_components:
-  - source: github://hydazz/myair-esphome@837fd65f129f37310cc074431a685c1da5aac666
-    components: [myair]
-
-uart:
-  id: cb_uart
-  tx_pin: GPIO6
-  rx_pin: GPIO5
-  baud_rate: 57600
-  rx_buffer_size: 2048
+  esphome: !include
+    file: ../esphome-common/esphome.yaml
+  diagnostics: !include
+    file: ../esphome-common/diagnostics.yaml
+  tablet: !include
+    file: vendor/myair-esphome/android/tablet.yaml
 
 sensor:
   - platform: homeassistant

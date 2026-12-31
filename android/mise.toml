@@ -1,0 +1,24 @@
+[bootstrap.repos."vendor/myair-esphome"]
+url = "https://github.com/hydazz/myair-esphome.git"
+ref = "2514a3454b9e493b1bb391fbdd76d146e7c64222" # v0.1.0
+
+[tasks.build]
+run = [
+  "mise bootstrap repos update --yes vendor/myair-esphome",
+  '''
+  key=$(fnox -P esphome get ANDROID_KEYSTORE_BASE64 --base64-decode)
+  trap 'rm -f -- "$key"' EXIT
+
+  ANDROID_KEYSTORE_PATH="$key" mise -C vendor/myair-esphome/android run \
+    --secrets API_KEY,ANDROID_KEYSTORE_PASSWORD \
+    build "$PWD/myair.yaml" "$PWD/myair.apk"
+  ''',
+]
+
+[tasks.install]
+hide = true
+file = "git::https://github.com/hydazz/lineageos-dashboards.git//fleet/install.py?ref=main"
+
+[tasks.deploy]
+depends = [":build"]
+run = [{ task = ":install", args = ["lounge-dashboard", "{{config_root}}/myair.apk"] }]

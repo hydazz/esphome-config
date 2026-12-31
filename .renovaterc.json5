@@ -4,6 +4,15 @@
   customManagers: [
     {
       customType: "regex",
+      description: "MyAir Android release",
+      managerFilePatterns: ["android/mise.toml"],
+      matchStrings: [
+        'url = "https://github\\.com/(?<depName>[^"]+)\\.git"\\s+ref = "(?<currentDigest>[a-f0-9]{40})"\\s+# (?<currentValue>v[\\d.]+)',
+      ],
+      datasourceTemplate: "github-releases",
+    },
+    {
+      customType: "regex",
       description: "ESPHome GitHub package and component pins",
       managerFilePatterns: ["**/*.yaml", "!archive/**"],
       matchStrings: [
@@ -16,7 +25,7 @@
   ],
   packageRules: [
     {
-      matchPackageNames: ["esphome"],
+      matchPackageNames: ["esphome", "hydazz/myair-esphome", "hydazz/lineageos-dashboards"],
       automerge: false,
     },
     {

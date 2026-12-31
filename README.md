@@ -13,5 +13,6 @@ mise run deps
 
 # POIs
 
+- The [air conditioning controller](android/myair.yaml) runs ESPHome on an Android wall tablet through [myair-esphome](https://github.com/hydazz/myair-esphome).
 - The [coop door](coop-controller/) finds the end of its travel from motor current and travel time.
 - The [water heater](water-heater.yaml) talks to an iStore 270L over RS485 with [esphome-hw211](https://github.com/sjtrny/esphome-hw211).
