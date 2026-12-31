@@ -4,15 +4,9 @@ substitutions:
   friendly_name: Water Heater
   device_description: iStore 270L R290 via AtomS3 Lite and Atomic RS485 Base
 
-esp32:
-  board: m5stack-atoms3
-  framework:
-    advanced:
-      flash_chip: gd
-
 packages:
   device: !include
-    file: esp32/base.yaml
+    file: esp32/atoms3.yaml
   controls: !include water-heater/controls.yaml
 
 external_components:
