@@ -5,7 +5,7 @@
     {
       customType: "regex",
       description: "ESPHome GitHub package and component pins",
-      managerFilePatterns: ["/\\.ya?ml$/"],
+      managerFilePatterns: ["**/*.yaml", "!archive/**"],
       matchStrings: [
         "github://(?<depName>[^/\\s@]+/[^/\\s@]+)(?:/[^@\\s]+)?@(?<currentDigest>[a-f0-9]{40})",
       ],
